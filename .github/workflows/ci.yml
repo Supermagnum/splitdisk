@@ -32,6 +32,8 @@ jobs:
             --network none \
             --read-only \
             --tmpfs /tmp:rw,exec,nosuid,nodev,size=8g \
+            --tmpfs /run:rw,nosuid,nodev,size=64m,mode=1777 \
+            --tmpfs /usr/lib/pcsc/drivers/ifd-ccid.bundle:ro,nosuid,nodev,size=1m \
             --cap-drop ALL \
             --security-opt no-new-privileges \
             --user 1000:1000 \

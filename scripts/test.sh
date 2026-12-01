@@ -37,12 +37,15 @@ echo "Building image ${IMAGE_NAME} with ${ENGINE}..."
 "${ENGINE}" build --target test -t "${IMAGE_NAME}" .
 
 echo "Running tests (network none, read-only, cap-drop ALL, tmpfs ${TMPFS_SIZE})..."
-# Use the image CARGO_HOME (prefetched deps). Target + vendor-blob builds on tmpfs.
+# Hide Debian's USB ifd-ccid.bundle so a host-attached smartcard (visible via
+# /sys/bus/usb) cannot pull libccid into the vpcd ATR isolation check.
+# Production ifd-ccid.so is exercised from vendor-blobs inside QEMU guests only.
 "${ENGINE}" run --rm \
   --network none \
   --read-only \
   --tmpfs "/tmp:rw,exec,nosuid,nodev,size=${TMPFS_SIZE}" \
   --tmpfs "/run:rw,nosuid,nodev,size=64m,mode=1777" \
+  --tmpfs "/usr/lib/pcsc/drivers/ifd-ccid.bundle:ro,nosuid,nodev,size=1m" \
   --cap-drop ALL \
   --security-opt no-new-privileges \
   "${USERNS_ARGS[@]}" \

@@ -118,7 +118,9 @@ if grep -E '/usr/lib/pcsc/drivers/serial/libifdvpcd\.so' "$WORKDIR/pcscd.log"; t
   echo "FAIL: pcscd also loaded Debian libifdvpcd — isolation broken" >&2
   exit 1
 fi
-if grep -Ei 'ifd-ccid|libccid\.so' "$WORKDIR/pcscd.log"; then
+# Fail only if USB CCID actually starts. Mentions of ifd-ccid.bundle in
+# "Could not open bundle file" (driver dir intentionally hidden) are OK.
+if grep -E 'Attempting startup of .* using .*/(ifd-ccid\.bundle|libccid\.so)' "$WORKDIR/pcscd.log"; then
   echo "FAIL: USB ifd-ccid appeared in this vpcd test (unexpected)" >&2
   exit 1
 fi
